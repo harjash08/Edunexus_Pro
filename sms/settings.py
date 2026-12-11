@@ -13,6 +13,8 @@ from dotenv import load_dotenv
 load_dotenv()
 import os
 from pathlib import Path
+import ssl
+import certifi
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -31,9 +33,9 @@ SECRET_KEY=os.getenv('SECRET_KEY')
 SECRET_KEY = SECRET_KEY
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
-# ALLOWED_HOSTS = []
+
 
 
 
@@ -59,7 +61,8 @@ INSTALLED_APPS = [
     
 ]
 ASGI_APPLICATION = "sms.asgi.application"
-ALLOWED_HOSTS = ['*']  # for testing
+
+ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -100,7 +103,31 @@ REDIS_URL = os.getenv("REDIS_URL")
 
 if not REDIS_URL:
     REDIS_URL = "redis://127.0.0.1:6379/1"
-    
+
+CELERY_BROKER_URL = REDIS_URL
+CELERY_RESULT_BACKEND = REDIS_URL
+
+CELERY_BROKER_USE_SSL = {
+    "ssl_cert_reqs": ssl.CERT_REQUIRED,
+    "ssl_ca_certs": certifi.where(),
+}
+
+CELERY_REDIS_BACKEND_USE_SSL = {
+    "ssl_cert_reqs": ssl.CERT_REQUIRED,
+    "ssl_ca_certs": certifi.where(),
+}
+
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+
+CELERY_BROKER_TRANSPORT_OPTIONS = {
+    "global_keyprefix": "edunexus_celery_"
+}
+
+CELERY_RESULT_BACKEND_TRANSPORT_OPTIONS = {
+    "global_keyprefix": "edunexus_celery_results_"
+}
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
@@ -144,8 +171,8 @@ SIMPLE_JWT = {
 }
 
 CORS_ALLOWED_ORIGINS = [
-    "http://127.0.0.1:8000",
-    "https://school-management-system-sms-z8kv.onrender.com"
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
 ]
 
 SESSION_COOKIE_SAMESITE = "None"
@@ -186,10 +213,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 FRONTEND_URL = "http://localhost:3000"
 
-CELERY_BROKER_URL = "redis://localhost:6379/0"
 
-CELERY_ACCEPT_CONTENT = ["json"]
-CELERY_TASK_SERIALIZER = "json"
 
 
 import dj_database_url
