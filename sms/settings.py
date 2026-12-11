@@ -9,7 +9,9 @@ https://docs.djangoproject.com/en/6.0/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
-
+from dotenv import load_dotenv
+load_dotenv()
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -25,7 +27,8 @@ SIMPLE_JWT = {
     "USER_ID_FIELD": "user_id",
     "USER_ID_CLAIM": "user_id",
 }
-SECRET_KEY = "django-insecure-6d4gt&zg%n8(@qd1@=x0lcnrn%49q@r(xd1=fv6rs#8zmll^zj"
+SECRET_KEY=os.getenv('SECRET_KEY')
+SECRET_KEY = SECRET_KEY
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -89,9 +92,7 @@ TEMPLATES = [
         },
     },
 ]
-from dotenv import load_dotenv
-load_dotenv()
-import os
+
 
 
 REDIS_URL = os.getenv("REDIS_URL")
@@ -104,7 +105,8 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [REDIS_URL]
+            "hosts": [REDIS_URL],
+            "prefix": "edunexus_channels",
         },
     },
 }
@@ -194,20 +196,12 @@ import dj_database_url
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
 DATABASES = {
-    "default": dj_database_url.parse(DATABASE_URL)
+    "default": dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=600,
+        ssl_require=True
+    )
 }
-# DATABASES = {
-#     'default': dj_database_url.config(
-#         default=os.environ.get("DATABASE_URL"),
-#         conn_max_age=600,
-#     )
-# }
-
-# 🔥 FORCE SSL PROPERLY
-# DATABASES['default']['OPTIONS'] = {
-#     'sslmode':'require',
-#     'connect_timeout': 10,
-# }
 
 
 # Password validation
@@ -249,6 +243,8 @@ STATIC_URL = "/static/"
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
+EMAIL=os.getenv('EMAIL')
+EMAIL_HOST_PASSWORD=os.getenv('EMAIL_HOST_PASSWORD')
 
 EMAIL_BACKEND = 'sms.main.backends.email_backend.EmailBackend'
 
@@ -260,12 +256,8 @@ EMAIL_USE_TLS = True
 
 EMAIL_USE_SSL = False
 
-EMAIL_HOST_USER = 'harjashkaurbaniya@gmail.com'
+EMAIL_HOST_USER = EMAIL
 
-EMAIL_HOST_PASSWORD = 'lksu dliv tuas qppx'
+EMAIL_HOST_PASSWORD = EMAIL_HOST_PASSWORD
 
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
-
-FACEPP_API_KEY='bjE_bVqsDDgX6ekpuqdDjwZnnydn27zG'
-
-FACEPP_API_SECRET='waQF9vWlZyH-HQtqKJezJlX7vAAjNYY4'
