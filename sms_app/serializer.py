@@ -40,6 +40,7 @@ class FacultyUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = CustomUser
         fields = [
+            "user_id",
             "username",
             "email",
             "first_name",
@@ -57,6 +58,20 @@ class FacultyUserSerializer(serializers.ModelSerializer):
 
         return user
 
+    def update(self, instance, validated_data):
+
+        password = validated_data.pop("password", None)
+
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+
+        if password:
+            instance.set_password(password)
+
+        instance.save()
+
+        return instance
+
 from rest_framework import serializers
 
 class ForgotPasswordSerializer(serializers.Serializer):
@@ -69,13 +84,13 @@ class ResetPasswordSerializer(serializers.Serializer):
 
     new_password = serializers.CharField(
         write_only=True,
-        max_length=6,
+        max_length=15,
         
     )
 
     confirm_password = serializers.CharField(
         write_only=True,
-        max_length=6,
+        max_length=15,
     )
 
     def validate(self, attrs):
@@ -935,7 +950,7 @@ class GallerySerializer(serializers.ModelSerializer):
 class LoginSerializer(serializers.Serializer):
     email = serializers.EmailField(required=False)
     username = serializers.CharField(required=False)
-    password = serializers.CharField(write_only=True)
+    password = serializers.CharField(write_only=True,max_length=15)
 
     def validate(self, data):
         email = data.get("email")
@@ -947,6 +962,8 @@ class LoginSerializer(serializers.Serializer):
 
         provided_credentials = [email, username]
         provided_count = sum(1 for value in provided_credentials if value)
+
+    
 
         if provided_count == 0:
             raise serializers.ValidationError(

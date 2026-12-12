@@ -165,10 +165,11 @@ from decimal import Decimal
 
 class FacultyViewSet(ModelViewSet):
 
-    queryset = CustomUser.objects.filter(groups__name="FACULTY")
+    queryset = CustomUser.objects.filter(groups__name="FACULTY").distinct()
     serializer_class = FacultyUserSerializer
     permission_classes = [IsSuperAdmin]
 
+    # CREATE FACULTY
     @transaction.atomic
     def perform_create(self, serializer):
 
@@ -182,18 +183,31 @@ class FacultyViewSet(ModelViewSet):
             name=f"{user.first_name} {user.last_name}"
         )
 
-        # user.set_unusable_password()
-        # user.save(update_fields=["password"]) remove temprory
-        password = serializer.validated_data["password"]  #added temprory
-        
+        password = serializer.validated_data["password"]
+
         transaction.on_commit(
             lambda: send_faculty_credentials.delay(
                 user.email,
                 user.username,
                 password
-                # generate_password_setup_url(user)    remove temprory
             )
         )
+
+    # UPDATE FACULTY
+    @transaction.atomic
+    def perform_update(self, serializer):
+
+        user = serializer.save()
+
+        Faculty.objects.filter(user=user).update(
+            name=f"{user.first_name} {user.last_name}"
+        )
+
+    # DELETE FACULTY
+    @transaction.atomic
+    def perform_destroy(self, instance):
+
+        instance.delete()
 # # Create your views here.
 # # set access and refresh token in cookie
 # class CustomLoginView(TokenObtainPairView):
